@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Student Time Table
 
-## Getting Started
+Student timetable tracker for daily study planning, completion tracking, scanned uploads, search, and say-vs-do analytics.
 
-First, run the development server:
+## Features
+
+- Add daily slots with subject (`chem`, `bio`, `gp`, `maths`, `econ`), start/end time, and work description
+- Add a slot to plan work, tick Complete when the work is done, and tick Assessed once you review it
+- Validations for required fields, end-after-start, overlaps, and upload type/size
+- Upload a scanned timetable (JPG/PNG/WEBP/PDF) for a chosen day
+- Search past timetables by keyword, subject, status, and date range
+- Analytics: overall say-vs-do ratio, daily/subject charts, top incomplete reasons
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev -- -H 0.0.0.0 -p 3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3001](http://localhost:3001). On a phone on the same Wi‑Fi use `http://<your-lan-ip>:3001`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Data lives in SQLite at `data/planora.db`. Uploads land in `public/uploads/`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Import a timetable photo
 
-## Learn More
+To enable OpenAI vision for printed or handwritten timetables, add your key
+to `.env.local` in the project root and restart the dev server:
 
-To learn more about Next.js, take a look at the following resources:
+```dotenv
+OPENAI_API_KEY=your_api_key_here
+# Optional override. Choose a model that accepts image inputs.
+# OPENAI_VISION_MODEL=gpt-4.1-mini
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+On the upload page, choose a JPG, PNG, or WEBP and select **Read scan to text**.
+Review and edit the transcription, using one slot per line (for example,
+`Maths 08:00-09:30 Vectors`), then select **Save timetable**.
+Reading with OpenAI sends the photo to the OpenAI API and uses billed API
+usage. Without a key, the same button uses local Tesseract OCR.
+You can also paste text or enter an optional manual slot. For PDF or HEIC,
+convert the file to JPG/PNG to transcribe it, or provide the text yourself.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Integration tests
 
-## Deploy on Vercel
+With the dev server running:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run test:integration
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run this against a disposable dev database. The script prints the target URL and requires you to type `RESET` in an interactive terminal before deleting study entries, scan records, and daily events. It then verifies OCR upload and manual fallback.
